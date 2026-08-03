@@ -81,7 +81,7 @@ Duas notas práticas:
 Requer Python 3.10 ou superior (testado em 3.12).
 
 ```bash
-git clone https://github.com/gabrielsantarosa/voice-intake-lab.git
+git clone https://github.com/gsasr/voice-intake-lab.git
 cd voice-intake-lab
 
 python -m venv .venv

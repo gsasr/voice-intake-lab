@@ -37,7 +37,7 @@ dev = ["pytest>=8.0"]
 intake = "voice_intake.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/gabrielsantarosa/voice-intake-lab"
+Homepage = "https://github.com/gsasr/voice-intake-lab"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/voice_intake"]
