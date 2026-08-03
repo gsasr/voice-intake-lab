@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.org/schemas/reuniao_equipe.json",
+  "title": "Registro de reuniao de equipe",
+  "description": "Schema de exemplo, generico e ficticio, usado para demonstrar a extracao estruturada a partir de fala.",
+  "type": "object",
+  "properties": {
+    "tipo_registro": {
+      "title": "Tipo de registro",
+      "description": "Natureza do encontro registrado.",
+      "type": "string",
+      "enum": ["reuniao_equipe", "alinhamento_rapido", "retrospectiva", "planejamento"]
+    },
+    "data_referencia": {
+      "title": "Data de referencia",
+      "description": "Data a que o registro se refere, no formato AAAA-MM-DD.",
+      "type": "string",
+      "format": "date"
+    },
+    "participantes": {
+      "title": "Participantes",
+      "description": "Nomes ou apelidos citados como presentes.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "decisoes": {
+      "title": "Decisoes",
+      "description": "Decisoes fechadas durante o encontro.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "pendencias": {
+      "title": "Pendencias",
+      "description": "Itens em aberto, com responsavel e prazo quando houver.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "responsavel": {
+            "title": "Responsavel",
+            "type": ["string", "null"]
+          },
+          "prazo": {
+            "title": "Prazo",
+            "description": "Data limite no formato AAAA-MM-DD, ou null se nao mencionada.",
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["descricao"],
+        "additionalProperties": false
+      }
+    },
+    "observacoes": {
+      "title": "Observacoes",
+      "description": "Comentarios livres que nao sao decisao nem pendencia.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "campos_incertos": {
+      "title": "Campos incertos",
+      "description": "Nomes dos campos cujo valor foi inferido com baixa certeza a partir do audio.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "confianca": {
+      "title": "Confianca",
+      "description": "Confianca global na extracao, de 0 a 1.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "tipo_registro",
+    "data_referencia",
+    "participantes",
+    "decisoes",
+    "pendencias",
+    "campos_incertos",
+    "confianca"
+  ],
+  "additionalProperties": false
+}
