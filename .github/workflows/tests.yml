@@ -1,0 +1,47 @@
+name: testes
+
+# Os testes nao fazem chamada de rede e nao precisam de chave de API:
+# o modelo de linguagem, a fonte de audio e o backend de transcricao
+# sao todos dublados. Por isso o workflow nao usa nenhum secret.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    name: pytest (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.10", "3.11", "3.12"]
+        # O projeto e desenvolvido no Windows, entao vale um job la tambem.
+        include:
+          - os: windows-latest
+            python-version: "3.12"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepara o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Instala o pacote com os extras de teste
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Roda os testes
+        run: pytest -q

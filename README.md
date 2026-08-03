@@ -1,5 +1,7 @@
 # voice-intake-lab
 
+[![testes](https://github.com/gsasr/voice-intake-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/gsasr/voice-intake-lab/actions/workflows/tests.yml)
+
 Motor de captura estruturada por voz. Você fala, ele devolve dado limpo e validado contra um contrato explícito.
 
 O fluxo é: áudio, transcrição (Whisper), extração para JSON validado contra um JSON Schema, confirmação falada, persistência. O motor é agnóstico de domínio: o schema entra como parâmetro, não está escrito no código.
@@ -186,7 +188,9 @@ print(resultado.payload, resultado.attempts)
 pytest -q
 ```
 
-Nenhum teste faz chamada de rede: o modelo de linguagem, a fonte de áudio e o backend de transcrição são dublados.
+Nenhum teste faz chamada de rede: o modelo de linguagem, a fonte de áudio e o backend de transcrição são dublados. Por isso a suíte roda no CI sem nenhum secret configurado.
+
+A mesma suíte roda no GitHub Actions a cada push em `main` e em cada pull request, no Linux com Python 3.10, 3.11 e 3.12, e no Windows com 3.12 (o projeto é desenvolvido no Windows).
 
 ## Privacidade e escopo
 
