@@ -6,12 +6,18 @@ import json
 import logging
 from typing import Any, Protocol, runtime_checkable
 
-from jsonschema import ValidationError, validate
+from jsonschema import FormatChecker, ValidationError, validate
+from referencing import Registry
 
 from ..config import Settings
 from .prompts import INSTRUCAO_SISTEMA, build_extraction_prompt, build_retry_suffix
 
 logger = logging.getLogger(__name__)
+
+
+def validate_payload(payload: dict[str, Any], schema: dict[str, Any]) -> None:
+    """Valida o contrato e formatos locais sem resolução remota de referências."""
+    validate(instance=payload, schema=schema, format_checker=FormatChecker(), registry=Registry())
 
 
 class ExtractionError(RuntimeError):
@@ -119,7 +125,7 @@ class StructuredExtractor:
 
             try:
                 payload = self._interpretar(bruto)
-                validate(instance=payload, schema=schema)
+                validate_payload(payload, schema)
             except (ValidationError, ValueError) as exc:
                 ultimo_erro = self._mensagem_de_erro(exc)
                 logger.debug(
@@ -172,6 +178,7 @@ class StructuredExtractor:
 
         if not isinstance(payload, dict):
             raise ValueError("A resposta deve ser um objeto JSON, nao uma lista ou escalar.")
+        json.dumps(payload, allow_nan=False)
         return payload
 
     @staticmethod

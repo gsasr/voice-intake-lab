@@ -17,6 +17,8 @@ FORMATOS_SUPORTADOS: frozenset[str] = frozenset(
 class FileAudioSource(AudioSource):
     """Le um arquivo de audio existente, validando caminho e formato."""
 
+    owns_capture = False
+
     def __init__(self, path: str | Path) -> None:
         """Guarda o caminho informado, sem tocar no disco ainda."""
         self.path = Path(path)

@@ -1,0 +1,12 @@
+{
+  "name": "voice-intake-lab-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate:validator": "node scripts/generate-validator.mjs",
+    "test": "node --test tests/web.test.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.18.0"
+  }
+}

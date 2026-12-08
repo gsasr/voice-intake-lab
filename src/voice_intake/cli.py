@@ -12,7 +12,7 @@ import typer
 from .audio.file_source import FileAudioSource
 from .audio.mic_source import MicAudioSource
 from .config import Settings
-from .extraction.extractor import OpenAILLMClient, StructuredExtractor
+from .extraction import OllamaLLMClient, OpenAILLMClient, StructuredExtractor
 from .pipeline import IntakeResult, VoiceIntakePipeline
 from .transcription.base import TranscriptionBackend
 from .transcription.whisper_api import WhisperAPIBackend
@@ -71,12 +71,21 @@ def _executar(
     backend_nome: str,
     auto_confirm: bool,
     settings: Settings,
+    *,
+    extraction: str = "ollama",
+    allow_network: bool = False,
+    speak: bool = False,
 ) -> IntakeResult:
     """Monta o pipeline e executa a captura."""
+    if extraction not in {"ollama", "api"}:
+        raise typer.BadParameter("Extrator deve ser 'ollama' ou 'api'.")
+    if (backend_nome == "api" or extraction == "api" or speak) and not allow_network:
+        raise typer.BadParameter("Envio de áudio ou texto exige --allow-network.")
     backend = _montar_backend(backend_nome, settings)
-    extractor = StructuredExtractor(OpenAILLMClient(settings), settings)
+    client = OpenAILLMClient(settings) if extraction == "api" else OllamaLLMClient(settings, schema=schema)
+    extractor = StructuredExtractor(client, settings)
     pipeline = VoiceIntakePipeline(source, backend, extractor, schema, settings)
-    return pipeline.run(auto_confirm=auto_confirm)
+    return pipeline.run(auto_confirm=auto_confirm, speak=speak)
 
 
 def _reportar(resultado: IntakeResult) -> None:
@@ -99,10 +108,13 @@ def _reportar(resultado: IntakeResult) -> None:
 def capturar_arquivo(
     path: Path = typer.Argument(..., help="Arquivo de audio a transcrever."),
     schema: str = typer.Option(..., "--schema", help="Caminho ou nome do JSON Schema."),
-    backend: str = typer.Option("api", "--backend", help="Backend de transcricao: api ou local."),
-    yes: bool = typer.Option(False, "--yes", "-y", help="Confirma sem perguntar e sem falar."),
+    backend: str = typer.Option("local", "--backend", help="Backend de transcrição: local ou api."),
+    extraction: str = typer.Option("ollama", "--extractor", help="Backend de extração: ollama ou api."),
+    allow_network: bool = typer.Option(False, "--allow-network", help="Autoriza os serviços remotos selecionados."),
+    speak: bool = typer.Option(False, "--speak", help="Envia o resumo ao gTTS com --allow-network."),
+    yes: bool = typer.Option(False, "--yes", "-y", help="Aprovação em lote se nenhum campo estiver marcado como incerto."),
     keep_audio: bool = typer.Option(
-        False, "--keep-audio", help="Mantem o audio de entrada apos a transcricao."
+        False, "--keep-audio", help="Compatibilidade. Arquivos de entrada são sempre preservados."
     ),
     verbose: bool = typer.Option(False, "--verbose", "-v", help="Log detalhado."),
 ) -> None:
@@ -111,16 +123,22 @@ def capturar_arquivo(
     settings = Settings.from_env()
     if keep_audio:
         settings.discard_audio = False
-    resultado = _executar(FileAudioSource(path), _carregar_schema(schema), backend, yes, settings)
+    resultado = _executar(
+        FileAudioSource(path), _carregar_schema(schema), backend, yes, settings,
+        extraction=extraction, allow_network=allow_network, speak=speak,
+    )
     _reportar(resultado)
 
 
 @app.command("mic")
 def capturar_microfone(
     schema: str = typer.Option(..., "--schema", help="Caminho ou nome do JSON Schema."),
-    backend: str = typer.Option("api", "--backend", help="Backend de transcricao: api ou local."),
+    backend: str = typer.Option("local", "--backend", help="Backend de transcrição: local ou api."),
+    extraction: str = typer.Option("ollama", "--extractor", help="Backend de extração: ollama ou api."),
+    allow_network: bool = typer.Option(False, "--allow-network", help="Autoriza os serviços remotos selecionados."),
+    speak: bool = typer.Option(False, "--speak", help="Envia o resumo ao gTTS com --allow-network."),
     seconds: int = typer.Option(120, "--seconds", help="Duracao maxima da gravacao."),
-    yes: bool = typer.Option(False, "--yes", "-y", help="Confirma sem perguntar e sem falar."),
+    yes: bool = typer.Option(False, "--yes", "-y", help="Aprovação em lote se nenhum campo estiver marcado como incerto."),
     keep_audio: bool = typer.Option(
         False, "--keep-audio", help="Mantem o audio gravado apos a transcricao."
     ),
@@ -133,7 +151,10 @@ def capturar_microfone(
         settings.discard_audio = False
     fonte = MicAudioSource(max_seconds=seconds)
     typer.echo("Fale agora. A gravacao para sozinha apos o silencio.")
-    resultado = _executar(fonte, _carregar_schema(schema), backend, yes, settings)
+    resultado = _executar(
+        fonte, _carregar_schema(schema), backend, yes, settings,
+        extraction=extraction, allow_network=allow_network, speak=speak,
+    )
     _reportar(resultado)
 
 

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "reuniao",
+    "title": "Reunião de RH",
+    "kind": "Decisão e encaminhamento",
+    "transcript": "Na reunião de pessoas, decidimos testar o roteiro de boas-vindas. A Equipe de Pessoas é responsável. O prazo é onze de dezembro de dois mil e vinte e seis.",
+    "draft": {
+      "tipo": "reuniao_rh",
+      "acao": "Testar o roteiro de boas-vindas",
+      "responsavel": "Equipe de Pessoas",
+      "prazo": "2026-12-11"
+    },
+    "issues": []
+  },
+  {
+    "id": "operacao",
+    "title": "Solicitação operacional",
+    "kind": "Registro estruturado",
+    "transcript": "Solicito preparar quatro estações de treinamento. A Equipe de Operações é responsável. A entrega é no dia quinze de dezembro de dois mil e vinte e seis.",
+    "draft": {
+      "tipo": "solicitacao_operacional",
+      "acao": "Preparar estações de treinamento",
+      "responsavel": "Equipe de Operações",
+      "prazo": "2026-12-15",
+      "quantidade": 4
+    },
+    "issues": []
+  },
+  {
+    "id": "ambiguo",
+    "title": "Informação ambígua",
+    "kind": "Duas versões no relato",
+    "transcript": "Precisamos revisar o inventário do laboratório. Uma versão diz Equipe Azul e dia dezesseis de dezembro. A outra diz Equipe Verde e dia dezoito de dezembro. O ano é dois mil e vinte e seis. Ainda precisamos decidir.",
+    "draft": {
+      "tipo": "solicitacao_operacional",
+      "acao": "Revisar o inventário do laboratório",
+      "responsavel": null,
+      "prazo": null
+    },
+    "issues": [
+      {
+        "field": "responsavel",
+        "reason": "O áudio menciona tanto Equipe Azul quanto Equipe Verde."
+      },
+      {
+        "field": "prazo",
+        "reason": "Foram mencionadas 16 e 18 de dezembro de 2026."
+      }
+    ]
+  },
+  {
+    "id": "incompleto",
+    "title": "Informação incompleta",
+    "kind": "Campo obrigatório ausente",
+    "transcript": "A Equipe de Suporte deve atualizar o catálogo de materiais. A data de entrega ainda não foi informada.",
+    "draft": {
+      "tipo": "solicitacao_operacional",
+      "acao": "Atualizar o catálogo de materiais",
+      "responsavel": "Equipe de Suporte"
+    },
+    "issues": [
+      {
+        "field": "prazo",
+        "reason": "O relato não informa a data."
+      }
+    ]
+  },
+  {
+    "id": "schema",
+    "title": "Falha de validação",
+    "kind": "Tipo de dado incompatível",
+    "transcript": "A Equipe de Logística deve separar três kits de treinamento até vinte e um de dezembro de dois mil e vinte e seis.",
+    "draft": {
+      "tipo": "solicitacao_operacional",
+      "acao": "Separar kits de treinamento",
+      "responsavel": "Equipe de Logística",
+      "prazo": "2026-12-21",
+      "quantidade": "três"
+    },
+    "issues": []
+  }
+]
