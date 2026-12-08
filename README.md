@@ -6,6 +6,39 @@ Motor de captura estruturada por voz. Você fala, ele devolve dado limpo e valid
 
 O fluxo é: áudio, transcrição (Whisper), extração para JSON validado contra um JSON Schema, confirmação falada, persistência. O motor é agnóstico de domínio: o schema entra como parâmetro, não está escrito no código.
 
+## Exemplo: um registro de reunião de RH
+
+**Transcrição fictícia:** “Na reunião de planejamento de 7 de dezembro de 2026 estavam Ana e Caio. Decidimos testar o roteiro de boas-vindas em uma turma fictícia de onboarding. Caio ficou de revisar o roteiro. Não ficou claro se o prazo era dia 10 ou dia 11.”
+
+**Saída ilustrativa** para o [schema de reunião de equipe](schemas/reuniao_equipe.json). O prazo fica em aberto para confirmação. O valor de confiança é apenas um exemplo.
+
+```json
+{
+  "tipo_registro": "planejamento",
+  "data_referencia": "2026-12-07",
+  "participantes": [
+    "Ana",
+    "Caio"
+  ],
+  "decisoes": [
+    "Testar o roteiro de boas-vindas em uma turma fictícia de onboarding."
+  ],
+  "pendencias": [
+    {
+      "descricao": "Revisar o roteiro",
+      "responsavel": "Caio",
+      "prazo": null
+    }
+  ],
+  "campos_incertos": [
+    "pendencias"
+  ],
+  "confianca": 0.7
+}
+```
+
+Para experimentar o fluxo completo, use o [notebook](notebooks/voice_intake_colab.ipynb) com uma gravação própria do texto fictício. O notebook requer uma chave de API. A [suíte de testes automatizados](#testes) roda sem chave.
+
 ## O problema que resolve
 
 Ditar é rápido, mas o resultado é texto solto. Transformar esse texto em dado utilizável costuma ser feito pedindo a um modelo de linguagem que "extraia os campos", e é aí que a coisa quebra em silêncio: falta um campo obrigatório, um número vira string, uma data aparece em três formatos diferentes, um valor é inventado. Nada disso levanta erro na hora. O problema só aparece muito depois, quando alguém tenta usar o dado.
