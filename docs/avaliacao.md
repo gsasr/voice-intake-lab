@@ -26,11 +26,31 @@ O Whisper tiny multilíngue pode ser executado por Transformers.js com ONNX Runt
 
 ## Inferência real
 
-O roteiro de replicação usa os cinco WAVs versionados. Ele mede a transcrição do Whisper tiny CPU/int8 e passa o texto produzido ao Ollama local. A extração usa um schema de rascunho com responsáveis e prazos opcionais ou nulos para permitir abstenção. A validação final da demo usa um contrato mais restrito. A inferência real é avaliada em separado.
+O roteiro de replicação usa os cinco WAVs versionados, com 39,36 s de áudio sintético. Ele mede a transcrição do Whisper em CPU/int8 e passa o texto produzido ao Ollama local. O schema de rascunho admite responsáveis e prazos opcionais ou nulos para permitir abstenção. O contrato final da demonstração exige dados completos e revisão humana.
 
 ```bash
 ollama pull qwen2.5:0.5b
-python tests/evaluate_local.py
+python tests/evaluate_local.py --whisper base
 ```
 
 O WER soma substituições, deleções e inserções e divide pelo total de palavras de referência. A normalização retira maiúsculas, acentos e pontuação. Números escritos em dígitos e por extenso ainda podem divergir. A precisão de extração usa campos com valores corretos sobre campos previstos. O recall usa campos corretos sobre campos esperados. A medida é conservadora para paráfrases e separa valores produzidos, campos desconhecidos deixados vazios e marcações de incerteza.
+
+### Resultados medidos em 8 de dezembro de 2026
+
+Execução em Windows, Intel Core Ultra 9 185H, 33,69 GB de RAM, faster-whisper 1.2.1, CTranslate2 4.9.2 e PyAV 18.1.1. O Ollama 0.30.11 serviu Qwen2.5:0.5b localmente (digest `a8b0c5157701`, temperatura 0, janela de 4.096 tokens e até 256 tokens gerados). Os pesos já estavam em cache, com `HF_HUB_OFFLINE=1` na execução final. A gramática local usa comprimento mínimo em lugar do padrão de caracteres não brancos que o Ollama 0.30.11 rejeitou. O extrator valida cada resultado com o padrão original.
+
+| Métrica | Resultado |
+| --- | --- |
+| WER exploratório, Whisper tiny | 44/136 palavras (32,4%) |
+| WER final, Whisper base | 28/136 palavras (20,6%) |
+| Rascunhos aceitos pelo JSON Schema de extração | 5/5, todos na primeira tentativa |
+| Precisão de campos por correspondência exata | 2/10 campos previstos (20,0%) |
+| Recall de campos por correspondência exata | 2/19 campos esperados (10,5%) |
+| Detecção de incerteza | Recall 3/3; precisão 3/7; 3/3 valores desconhecidos deixados em branco |
+| Tempo de transcrição por caso | 2,168–4,319 s, com 1,567 s adicionais para carregar o modelo em cache |
+| Tempo de extração por caso | 3,417–17,521 s, incluindo a primeira chamada ao modelo |
+| Parse e validação determinística | p95 de 0,0037 ms, 5.000 inspeções no Node.js 24.12.0 após 500 de aquecimento |
+
+No caso ambíguo, o modelo deixou em branco o responsável e o prazo, marcando ambos para revisão. No caso incompleto, fez o mesmo com o prazo ausente. Também sinalizou quatro campos que tinham valor de referência. Embora os cinco rascunhos tivessem estrutura válida, apenas 2 dos 19 valores esperados coincidiram. A amostra não sustenta uso autônomo nem generalização para voz humana, ruído ou sotaques.
+
+[Resultados brutos por cenário](avaliacao-local-base.jsonl) · [Roteiro da avaliação](../tests/evaluate_local.py) · [Evidências e integridade dos arquivos](../demo/evidence/README.md)
