@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 from jsonschema import ValidationError
-from typer.testing import CliRunner
+from typer import BadParameter
 
 from voice_intake.audio.file_source import FileAudioSource
-from voice_intake.cli import app
+from voice_intake.cli import _executar
 from voice_intake.config import Settings
 from voice_intake.extraction import OllamaLLMClient, StructuredExtractor
 from voice_intake.extraction.extractor import validate_payload
@@ -46,10 +46,8 @@ def test_empty_or_false_calendar_date_is_invalid():
 
 
 def test_cli_requires_network_permission_before_capture():
-    result = CliRunner().invoke(app, ["file", "inexistente.wav", "--schema", "reuniao_equipe",
-                                      "--backend", "api"])
-    assert result.exit_code != 0
-    assert "--allow-network" in result.output
+    with pytest.raises(BadParameter, match="--allow-network"):
+        _executar(FileAudioSource("inexistente.wav"), {"type": "object"}, "api", False, Settings())
 
 
 def test_ollama_requests_the_schema_in_loopback(monkeypatch):
@@ -67,3 +65,19 @@ def test_ollama_requests_the_schema_in_loopback(monkeypatch):
     monkeypatch.setattr("voice_intake.extraction.ollama_client.http.client.HTTPConnection", connect)
     assert OllamaLLMClient(Settings(), schema=schema).complete("Relato fictício") == "{}"
     assert json.loads(requests[0][2])["format"] == schema
+
+
+def test_ollama_falls_back_to_json_if_grammar_is_rejected(monkeypatch):
+    client = OllamaLLMClient(Settings(), schema={"type": "object"})
+    calls = []
+
+    def chat(prompt, output_format):
+        calls.append(output_format)
+        if isinstance(output_format, dict):
+            return 400, None
+        return 200, {"message": {"content": "{}"}}
+
+    monkeypatch.setattr(client, "_chat", chat)
+    assert client.complete("Relato fictício") == "{}"
+    assert client.complete("Novo relato fictício") == "{}"
+    assert calls == [{"type": "object"}, "json", "json"]

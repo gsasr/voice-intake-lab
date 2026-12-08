@@ -17,6 +17,24 @@ class OllamaLLMClient:
         self.schema = schema
 
     def complete(self, prompt: str) -> str:
+        status, data = self._chat(prompt, self.schema if self.schema is not None else "json")
+        if status == 400 and self.schema is not None:
+            # A gramática do Ollama implementa um subconjunto do JSON Schema.
+            # O extrator continua validando o contrato inteiro após o fallback.
+            status, data = self._chat(prompt, "json")
+            if status == 200:
+                self.schema = None
+        if status != 200:
+            raise ExtractionError(f"Ollama local respondeu com HTTP {status}. Confira o modelo.")
+        if not isinstance(data, dict):
+            raise ExtractionError("Ollama local retornou uma resposta inesperada.")
+        if data.get("done_reason") == "length":
+            return ""
+        message = data.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        return content if isinstance(content, str) else ""
+
+    def _chat(self, prompt: str, output_format: dict | str) -> tuple[int, object]:
         body = json.dumps({
             "model": self.settings.ollama_model,
             "messages": [
@@ -24,24 +42,15 @@ class OllamaLLMClient:
                 {"role": "user", "content": prompt},
             ],
             "stream": False,
-            "format": self.schema if self.schema is not None else "json",
+            "format": output_format,
             "options": {"temperature": 0, "num_ctx": 4096, "num_predict": 256},
         })
         connection = http.client.HTTPConnection("127.0.0.1", self.settings.ollama_port, timeout=180)
         try:
             connection.request("POST", "/api/chat", body, {"Content-Type": "application/json"})
             response = connection.getresponse()
-            if response.status != 200:
-                raise ExtractionError(f"Ollama local respondeu com HTTP {response.status}. Confira o modelo.")
-            data = json.loads(response.read())
+            return response.status, json.loads(response.read()) if response.status == 200 else None
         except (OSError, http.client.HTTPException, ValueError) as exc:
             raise ExtractionError("Falha ao consultar o Ollama local. Confira o serviço e a porta.") from exc
         finally:
             connection.close()
-        if not isinstance(data, dict):
-            raise ExtractionError("Ollama local retornou uma resposta inesperada.")
-        if data.get("done_reason") == "length":
-            return ""  # aciona a correção e a validação da próxima tentativa
-        message = data.get("message")
-        content = message.get("content") if isinstance(message, dict) else None
-        return content if isinstance(content, str) else ""
