@@ -58,6 +58,8 @@ class Settings:
     out_dir: Path = field(default_factory=lambda: Path("out"))
     discard_audio: bool = True
     max_extraction_attempts: int = 3
+    ollama_model: str = "qwen2.5:0.5b"
+    ollama_port: int = 11434
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -73,6 +75,8 @@ class Settings:
             out_dir=Path(_env_str("VOICE_INTAKE_OUT_DIR", "out")),
             discard_audio=_env_bool("VOICE_INTAKE_DISCARD_AUDIO", True),
             max_extraction_attempts=_env_int("VOICE_INTAKE_MAX_ATTEMPTS", 3),
+            ollama_model=_env_str("VOICE_INTAKE_OLLAMA_MODEL", "qwen2.5:0.5b"),
+            ollama_port=_env_int("VOICE_INTAKE_OLLAMA_PORT", 11434),
         )
 
     def ensure_out_dir(self) -> Path:

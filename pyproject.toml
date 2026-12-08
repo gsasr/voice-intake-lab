@@ -29,7 +29,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-local = ["faster-whisper>=1.0"]
+# faster-whisper's decoder still passes metadata_errors, removed from PyAV 19.
+local = ["faster-whisper>=1.0", "av<19"]
 mic = ["sounddevice>=0.4.6", "numpy>=1.24"]
 dev = ["pytest>=8.0"]
 

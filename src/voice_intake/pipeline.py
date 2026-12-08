@@ -7,15 +7,17 @@ import logging
 import os
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from .audio.base import AudioSource
 from .config import Settings
-from .extraction.extractor import StructuredExtractor
-from .speech.tts import confirm_aloud
+from .extraction.extractor import StructuredExtractor, validate_payload
+from .speech.tts import SpeechError, confirm_aloud, summarize_payload
 from .transcription.base import TranscriptionBackend
 
 logger = logging.getLogger(__name__)
@@ -60,20 +62,21 @@ class VoiceIntakePipeline:
         self.schema = schema
         self.settings = settings or extractor.settings or Settings.from_env()
 
-    def run(self, auto_confirm: bool = False) -> IntakeResult:
+    def run(self, auto_confirm: bool = False, *, speak: bool = False) -> IntakeResult:
         """Executa o fluxo completo e devolve o resultado da captura.
 
-        Com auto_confirm=True o resultado e persistido sem confirmacao falada,
-        modo usado em execucoes nao interativas. Com auto_confirm=False o resumo
-        e falado, a confirmacao e pedida no terminal e o registro so vai para o
-        disco se a pessoa aprovar.
+        auto_confirm habilita lotes sem campos incertos. No modo interativo,
+        o resumo é exibido no terminal e o registro só é salvo após confirmação.
+        speak=True também gera um resumo de áudio via gTTS.
         """
         audio_path = self.source.capture()
 
-        transcript = self.backend.transcribe(audio_path, self.settings.language)
+        try:
+            transcript = self.backend.transcribe(audio_path, self.settings.language)
+        finally:
+            if self.source.owns_capture:
+                self._descartar_audio(audio_path)
         logger.info("Transcricao concluida (%d caracteres).", len(transcript))
-
-        self._descartar_audio(audio_path)
 
         payload = self.extractor.extract(transcript, self.schema)
         tentativas = self.extractor.last_attempts
@@ -93,10 +96,15 @@ class VoiceIntakePipeline:
         )
 
         if auto_confirm:
-            resultado.confirmed = True
+            resultado.confirmed = not bool(payload.get("campos_incertos"))
         else:
-            resultado.confirmation_audio = confirm_aloud(payload, self.schema, self.settings)
-            self._tocar(resultado.confirmation_audio)
+            print(summarize_payload(payload, self.schema))
+            if speak:
+                try:
+                    resultado.confirmation_audio = confirm_aloud(payload, self.schema, self.settings)
+                    self._tocar(resultado.confirmation_audio)
+                except SpeechError:
+                    logger.warning("Áudio de confirmação indisponível. Use a revisão em texto.")
             resultado.confirmed = self._perguntar()
 
         if resultado.confirmed:
@@ -119,8 +127,11 @@ class VoiceIntakePipeline:
 
     def _persistir(self, resultado: IntakeResult) -> Path:
         """Grava o registro confirmado em out/ e devolve o caminho do arquivo."""
+        if not resultado.confirmed:
+            raise ValueError("O registro precisa ser confirmado antes da persistência.")
+        validate_payload(resultado.payload, self.schema)
         destino = (
-            self.settings.ensure_out_dir() / f"intake_{datetime.now():%Y%m%d_%H%M%S_%f}.json"
+            self.settings.ensure_out_dir() / f"intake_{datetime.now():%Y%m%d_%H%M%S}_{uuid4().hex}.json"
         )
         conteudo = {
             "payload": resultado.payload,
@@ -128,9 +139,18 @@ class VoiceIntakePipeline:
             "attempts": resultado.attempts,
             "metadata": resultado.metadata,
         }
-        destino.write_text(
-            json.dumps(conteudo, indent=2, ensure_ascii=False), encoding="utf-8"
+        serializado = json.dumps(conteudo, indent=2, ensure_ascii=False, allow_nan=False)
+        arquivo = tempfile.NamedTemporaryFile(
+            mode="w", dir=destino.parent, prefix=".intake-", suffix=".tmp",
+            encoding="utf-8", delete=False
         )
+        temporario = Path(arquivo.name)
+        try:
+            with arquivo:
+                arquivo.write(serializado)
+            temporario.replace(destino)
+        finally:
+            temporario.unlink(missing_ok=True)
         logger.info("Registro persistido em %s", destino)
         return destino
 

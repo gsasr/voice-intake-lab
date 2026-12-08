@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Registro de ação",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "tipo": {
+      "title": "Tipo de registro",
+      "type": "string",
+      "enum": [
+        "reuniao_rh",
+        "solicitacao_operacional"
+      ]
+    },
+    "acao": {
+      "title": "Decisão ou solicitação",
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "responsavel": {
+      "title": "Equipe responsável",
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "prazo": {
+      "title": "Prazo",
+      "type": "string",
+      "format": "date"
+    },
+    "quantidade": {
+      "title": "Quantidade (quando aplicável)",
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "tipo",
+    "acao",
+    "responsavel",
+    "prazo"
+  ]
+}

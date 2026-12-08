@@ -1,0 +1,47 @@
+name: Voice Intake browser checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run generate:validator -- --check
+      - run: npm test
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.65.3
+      - if: github.event_name != 'workflow_dispatch'
+        run: python tests/browser_smoke.py --browser /opt/google/chrome/chrome
+      - if: github.event_name == 'workflow_dispatch'
+        run: |
+          python -m playwright install ffmpeg
+          python tests/browser_smoke.py --browser /opt/google/chrome/chrome --url https://gsasr.github.io/voice-intake-lab/ --evidence browser-evidence
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: voice-intake-public-demo
+          path: browser-evidence/
+          if-no-files-found: error

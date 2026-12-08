@@ -98,10 +98,6 @@ def summarize_payload(payload: dict[str, Any], schema: dict[str, Any]) -> str:
     else:
         frases.append("Nenhum campo ficou marcado como incerto.")
 
-    confianca = payload.get(CAMPO_CONFIANCA)
-    if isinstance(confianca, (int, float)):
-        frases.append(f"Confianca da extracao: {round(float(confianca) * 100)} por cento.")
-
     frases.append("Confirma o registro?")
     return " ".join(frases)
 

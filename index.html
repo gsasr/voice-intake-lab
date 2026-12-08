@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Voice Intake Lab, demonstração de captura por voz, validação JSON Schema e revisão humana.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Voice Intake Lab | Applied AI Portfolio</title>
+  <link rel="stylesheet" href="./web/styles.css">
+  <link rel="icon" href="./web/favicon.svg">
+  <script type="module" src="./web/app.mjs"></script>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap bar">
+    <a href="#inicio" class="brand"><span class="mark" aria-hidden="true">G</span><span>Gabriel Santa Rosa<small>APPLIED AI PORTFOLIO</small></span></a>
+    <nav aria-label="Navegação"><a href="#lab">Laboratório</a><a href="#fluxo">Fluxo</a><a href="https://github.com/gsasr/voice-intake-lab">GitHub</a></nav>
+  </div>
+</header>
+<main id="inicio">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">VOICE INTAKE LAB</p>
+        <h1>Da voz ao <em>registro confiável.</em></h1>
+        <p class="lede">Ouça um relato fictício, revise os dados extraídos e confirme o registro antes de exportar.</p>
+        <a class="primary" href="#lab">Experimentar o fluxo</a>
+        <p class="hero-note">Projeto pessoal e educacional · Sem cadastro ou microfone</p>
+      </div>
+      <aside class="hero-panel" aria-label="Resumo do processamento">
+        <p class="eyebrow">VALIDAÇÃO NO NAVEGADOR</p>
+        <ul>
+          <li><span aria-hidden="true">♫</span><div><strong>Áudio sintético</strong><small>Relatos e transcrições de referência</small></div></li>
+          <li><span aria-hidden="true">{ }</span><div><strong>Contrato explícito</strong><small>JSON Schema aplicado a cada edição</small></div></li>
+          <li><span aria-hidden="true">✓</span><div><strong>Confirmação humana</strong><small>Exportação liberada após revisão</small></div></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+  <section id="lab" class="wrap lab">
+    <p class="eyebrow teal">LABORATÓRIO INTERATIVO</p>
+    <h2>Do relato ao JSON</h2>
+    <p class="intro">Áudios, transcrições e rascunhos são referências preparadas. Edite o rascunho para ver validação, confirmação e exportação funcionando no seu navegador.</p>
+    <div class="scenarios" id="scenarios" aria-label="Cenários" role="group"></div>
+    <div class="lab-grid">
+      <section class="panel">
+        <h3 id="sample-title">Amostra de áudio</h3>
+        <p class="subtle" id="sample-kind">Carregando os cenários…</p>
+        <audio controls preload="metadata" id="audio" aria-label="Reproduzir o áudio sintético"></audio>
+        <h4>Transcrição de referência</h4>
+        <p id="transcript" class="transcript"></p>
+        <h4>Campos incertos ou ausentes</h4>
+        <ul id="uncertainties" class="list"></ul>
+        <details class="contract"><summary>Ver contrato JSON Schema</summary><pre id="schema"></pre></details>
+      </section>
+      <section class="panel">
+        <div class="row"><h3>Rascunho extraído</h3><button class="secondary" id="reset" type="button" disabled>Restaurar rascunho</button></div>
+        <label class="subtle" for="draft">Edite os campos diretamente no JSON. Use apenas dados fictícios.</label>
+        <textarea id="draft" rows="12" spellcheck="false" autocomplete="off" maxlength="16000" disabled></textarea>
+        <div class="checks" role="status" aria-live="polite">
+          <strong id="status">Carregando…</strong>
+          <ul id="errors" class="list"></ul>
+        </div>
+        <label class="review"><input type="checkbox" id="reviewed" disabled> Eu revisei os campos e as correções deste registro fictício.</label>
+        <div class="row actions">
+          <button class="primary dark" type="button" id="confirm" disabled>Confirmar registro</button>
+          <button class="secondary" type="button" id="export" disabled>Exportar JSON</button>
+        </div>
+        <p class="subtle" id="notice" aria-live="polite">A confirmação vale para a versão revisada. Qualquer edição pede nova confirmação.</p>
+      </section>
+    </div>
+    <noscript>Ative o JavaScript para usar o laboratório.</noscript>
+  </section>
+  <section id="fluxo" class="workflow">
+    <div class="wrap">
+      <p class="eyebrow teal">ARQUITETURA</p>
+      <h2>Como o registro é produzido</h2>
+      <ol class="steps">
+        <li><strong>Áudio</strong><span>Reprodução de amostra fictícia.</span></li>
+        <li><strong>Transcrição</strong><span>Texto de referência na demo. Whisper no modo Python.</span></li>
+        <li><strong>Extração</strong><span>Rascunho de referência na demo. Ollama no modo Python local.</span></li>
+        <li><strong>Validação</strong><span>Regras, tipos e campos obrigatórios verificados a cada edição.</span></li>
+        <li><strong>Revisão e exportação</strong><span>O JSON confirmado é baixado pelo visitante.</span></li>
+      </ol>
+      <p class="subtle">O laboratório preserva a decisão humana sobre o que vai para o registro. Consultas e edições ficam na memória da página.</p>
+      <a class="text-link" href="https://github.com/gsasr/voice-intake-lab/blob/main/docs/avaliacao.md">Ver avaliação reproduzível</a>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap bar"><span>Gabriel Santa Rosa · Projeto pessoal e independente</span><a href="https://github.com/gsasr">Portfólio no GitHub</a></div></footer>
+</body>
+</html>

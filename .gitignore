@@ -8,6 +8,8 @@
 *.ogg
 *.flac
 *.webm
+!demo/audio/*.wav
+!demo/evidence/*.webm
 
 # Saidas do pipeline
 out/
@@ -22,3 +24,4 @@ build/
 dist/
 .pytest_cache/
 .ipynb_checkpoints/
+node_modules/

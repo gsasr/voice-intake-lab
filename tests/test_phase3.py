@@ -1,0 +1,51 @@
+"""Regression checks for safe local capture and persistence."""
+import json
+from pathlib import Path
+
+import pytest
+from jsonschema import ValidationError
+from typer.testing import CliRunner
+
+from voice_intake.audio.file_source import FileAudioSource
+from voice_intake.cli import app
+from voice_intake.config import Settings
+from voice_intake.extraction import StructuredExtractor
+from voice_intake.extraction.extractor import validate_payload
+from voice_intake.pipeline import VoiceIntakePipeline
+
+from conftest import FakeLLMClient
+from test_pipeline import FakeBackend
+
+
+def test_file_never_deleted_and_uncertain_batch_not_written(tmp_path, schema, payload_valido):
+    audio = tmp_path / "provided.wav"
+    audio.write_bytes(b"synthetic fixture")
+    output = tmp_path / "outputs"
+    settings = Settings(out_dir=output, discard_audio=True)
+    draft = {**payload_valido, "campos_incertos": ["pendencias"]}
+    pipeline = VoiceIntakePipeline(
+        FileAudioSource(audio), FakeBackend("Texto fictício."),
+        StructuredExtractor(FakeLLMClient([json.dumps(draft)]), settings),
+        schema, settings,
+    )
+    result = pipeline.run(auto_confirm=True)
+    assert audio.read_bytes() == b"synthetic fixture"
+    assert not result.confirmed
+    assert result.output_path is None
+    assert not output.exists()
+
+
+def test_empty_or_false_calendar_date_is_invalid():
+    schema = json.loads((Path(__file__).resolve().parents[1] / "schemas/registro_acao.json").read_text(encoding="utf-8"))
+    for date in ("0000-01-01", "2026-02-29", ""):
+        with pytest.raises(ValidationError):
+            validate_payload({
+                "tipo": "reuniao_rh", "acao": "Revisar", "responsavel": "Equipe", "prazo": date,
+            }, schema)
+
+
+def test_cli_requires_network_permission_before_capture():
+    result = CliRunner().invoke(app, ["file", "inexistente.wav", "--schema", "reuniao_equipe",
+                                      "--backend", "api"])
+    assert result.exit_code != 0
+    assert "--allow-network" in result.output

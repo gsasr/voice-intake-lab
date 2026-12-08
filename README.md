@@ -1,3 +1,58 @@
+# Voice Intake Lab · Applied AI Portfolio
+
+[Demo pública / Public demo](https://gsasr.github.io/voice-intake-lab/) · [Português](#português) · [English](#english) · [Avaliação / Evaluation](docs/avaliacao.md)
+
+[![Testes Python](https://github.com/gsasr/voice-intake-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/gsasr/voice-intake-lab/actions/workflows/tests.yml)
+
+## Português
+
+O Voice Intake Lab é um motor genérico de transformação de áudio em registros estruturados. É um projeto pessoal de Gabriel Santa Rosa, executivo de RH e AI Builder, com exemplos fictícios para explorar a qualidade de um registro antes de enviá-lo a um processo de negócio.
+
+A demonstração oferece cinco casos. Ouça uma amostra, leia a transcrição de referência, verifique os campos extraídos, edite o JSON e confirme a versão revisada antes de baixar. A demo usa áudio sintético e rascunhos de referência. A validação JSON Schema, as edições, a confirmação e a exportação são executadas no navegador. O acesso dispensa cadastro, chave de API e instalação.
+
+| Caso | O que observar |
+| --- | --- |
+| Reunião de RH | Decisão, equipe responsável e prazo |
+| Solicitação operacional | Relato convertido em registro com quantidade |
+| Informação ambígua | Duas equipes e dois prazos, aguardando resolução |
+| Informação incompleta | Prazo ausente bloqueia a confirmação |
+| Falha de validação | Quantidade em texto precisa virar inteiro |
+
+### Execução local
+
+Use Python 3.10 ou superior e Ollama instalado e em execução. Em um ambiente virtual:
+
+```bash
+python -m pip install -e ".[local,dev]"
+ollama pull qwen2.5:0.5b
+intake file demo/audio/reuniao.wav --schema registro_acao
+```
+
+O padrão do CLI é Whisper local para transcrição e Ollama para extração. Os pesos do Whisper são baixados na primeira execução. Para empregar o mesmo modelo da avaliação em PowerShell, use `$env:VOICE_INTAKE_WHISPER_LOCAL_MODEL='tiny'` antes do comando. Com os pesos em cache, `HF_HUB_OFFLINE=1` permite transcrição offline. `intake schemas` lista os contratos disponíveis. O arquivo de entrada é preservado.
+
+`intake mic` exige o extra `.[mic]` e a escolha explícita do comando. Para os adaptadores remotos já existentes, use `--backend api`, `--extractor api` ou `--speak`, sempre com `--allow-network`. Configure a credencial local apenas para a API escolhida. O notebook histórico usa serviços remotos de forma explícita e pode gerar cobrança.
+
+Para abrir a demo localmente, rode `python -m http.server 8000 --bind 127.0.0.1` na raiz e abra `http://127.0.0.1:8000/`.
+
+## English
+
+Voice Intake Lab is Gabriel Santa Rosa’s independent educational project for turning speech into structured records. It demonstrates how an HR or operations workflow can make the contract, uncertainty and human approval visible before a record is exported.
+
+The public demo offers five fictional cases, with playable synthetic audio, reference transcripts and prepared JSON drafts. Schema validation, editing, confirmation and export run in the browser. The separate Python CLI runs real transcription with faster-whisper and real local extraction with Ollama. The public demo requires no sign-up, API key or installation.
+
+## Documentação / Documentation
+
+- [Arquitetura / Architecture](docs/arquitetura.md)
+- [Contratos de dados / Data contracts](docs/contrato.md)
+- [Avaliação técnica / Technical evaluation](docs/avaliacao.md)
+- [Privacidade, segurança e licenças / Privacy, security and licenses](docs/privacidade.md)
+- [Licença MIT / MIT license](LICENSE)
+
+<details>
+<summary>Documentação histórica do laboratório original</summary>
+
+O texto abaixo registra o comportamento anterior. Use as instruções acima para o fluxo atual.
+
 # voice-intake-lab
 
 [![testes](https://github.com/gsasr/voice-intake-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/gsasr/voice-intake-lab/actions/workflows/tests.yml)
@@ -236,3 +291,5 @@ A mesma suíte roda no GitHub Actions a cada push em `main` e em cada pull reque
 ## Autoria e licença
 
 Gabriel Santa Rosa. Projeto pessoal, laboratório de estudo, sem vínculo com trabalho de clientes. Licença MIT (veja [LICENSE](LICENSE)).
+
+</details>

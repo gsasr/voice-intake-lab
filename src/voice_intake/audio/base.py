@@ -17,6 +17,8 @@ class AudioSource(ABC):
     seja lendo do disco, seja gravando do microfone.
     """
 
+    owns_capture = True
+
     @abstractmethod
     def capture(self) -> Path:
         """Obtem o audio e devolve o caminho do arquivo resultante."""
