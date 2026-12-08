@@ -1,5 +1,6 @@
 """Regression checks for safe local capture and persistence."""
 import json
+from types import SimpleNamespace
 from pathlib import Path
 
 import pytest
@@ -9,7 +10,7 @@ from typer.testing import CliRunner
 from voice_intake.audio.file_source import FileAudioSource
 from voice_intake.cli import app
 from voice_intake.config import Settings
-from voice_intake.extraction import StructuredExtractor
+from voice_intake.extraction import OllamaLLMClient, StructuredExtractor
 from voice_intake.extraction.extractor import validate_payload
 from voice_intake.pipeline import VoiceIntakePipeline
 
@@ -49,3 +50,20 @@ def test_cli_requires_network_permission_before_capture():
                                       "--backend", "api"])
     assert result.exit_code != 0
     assert "--allow-network" in result.output
+
+
+def test_ollama_requests_the_schema_in_loopback(monkeypatch):
+    schema = {"type": "object", "properties": {"acao": {"type": "string"}}}
+    requests = []
+    response = SimpleNamespace(status=200, read=lambda: b'{"message":{"content":"{}"}}')
+    connection = SimpleNamespace(
+        request=lambda *args: requests.append(args), getresponse=lambda: response, close=lambda: None,
+    )
+
+    def connect(host, port, timeout):
+        assert (host, port) == ("127.0.0.1", 11434)
+        return connection
+
+    monkeypatch.setattr("voice_intake.extraction.ollama_client.http.client.HTTPConnection", connect)
+    assert OllamaLLMClient(Settings(), schema=schema).complete("Relato fictício") == "{}"
+    assert json.loads(requests[0][2])["format"] == schema

@@ -84,7 +84,7 @@ def main() -> int:
     print(json.dumps({"whisper": args.whisper, "device": "cpu", "compute_type": "int8",
                       "ollama": None if args.transcribe_only else args.ollama,
                       "model_load_seconds": round(perf_counter() - start, 3)}), flush=True)
-    engine = StructuredExtractor(OllamaLLMClient(settings), settings=settings)
+    engine = StructuredExtractor(OllamaLLMClient(settings, schema=draft), settings=settings)
     results = []
     for scenario in scenarios:
         sample = ROOT / "demo/audio" / (scenario["id"] + ".wav")

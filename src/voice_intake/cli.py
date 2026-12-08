@@ -82,7 +82,7 @@ def _executar(
     if (backend_nome == "api" or extraction == "api" or speak) and not allow_network:
         raise typer.BadParameter("Envio de áudio ou texto exige --allow-network.")
     backend = _montar_backend(backend_nome, settings)
-    client = OpenAILLMClient(settings) if extraction == "api" else OllamaLLMClient(settings)
+    client = OpenAILLMClient(settings) if extraction == "api" else OllamaLLMClient(settings, schema=schema)
     extractor = StructuredExtractor(client, settings)
     pipeline = VoiceIntakePipeline(source, backend, extractor, schema, settings)
     return pipeline.run(auto_confirm=auto_confirm, speak=speak)

@@ -12,8 +12,9 @@ from .prompts import INSTRUCAO_SISTEMA
 class OllamaLLMClient:
     """Implementa o contrato LLMClient com o Ollama da máquina local."""
 
-    def __init__(self, settings: Settings | None = None) -> None:
+    def __init__(self, settings: Settings | None = None, *, schema: dict | None = None) -> None:
         self.settings = settings or Settings.from_env()
+        self.schema = schema
 
     def complete(self, prompt: str) -> str:
         body = json.dumps({
@@ -23,7 +24,7 @@ class OllamaLLMClient:
                 {"role": "user", "content": prompt},
             ],
             "stream": False,
-            "format": "json",
+            "format": self.schema if self.schema is not None else "json",
             "options": {"temperature": 0, "num_ctx": 4096, "num_predict": 256},
         })
         connection = http.client.HTTPConnection("127.0.0.1", self.settings.ollama_port, timeout=180)
@@ -37,7 +38,10 @@ class OllamaLLMClient:
             raise ExtractionError("Falha ao consultar o Ollama local. Confira o serviço e a porta.") from exc
         finally:
             connection.close()
+        if not isinstance(data, dict):
+            raise ExtractionError("Ollama local retornou uma resposta inesperada.")
         if data.get("done_reason") == "length":
             return ""  # aciona a correção e a validação da próxima tentativa
-        content = data.get("message", {}).get("content")
+        message = data.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
         return content if isinstance(content, str) else ""
