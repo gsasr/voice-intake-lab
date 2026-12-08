@@ -9,12 +9,27 @@ from .extractor import ExtractionError
 from .prompts import INSTRUCAO_SISTEMA
 
 
+def _grammar_schema(schema: dict) -> dict:
+    """Approximate the nonblank pattern for Ollama's generation grammar."""
+    projected = dict(schema)
+    if projected.get("pattern") == r"\S":
+        projected.pop("pattern")
+        projected["minLength"] = max(1, projected.get("minLength", 0))
+    if "properties" in projected:
+        projected["properties"] = {
+            name: _grammar_schema(field) for name, field in projected["properties"].items()
+        }
+    if isinstance(projected.get("items"), dict):
+        projected["items"] = _grammar_schema(projected["items"])
+    return projected
+
+
 class OllamaLLMClient:
     """Implementa o contrato LLMClient com o Ollama da máquina local."""
 
     def __init__(self, settings: Settings | None = None, *, schema: dict | None = None) -> None:
         self.settings = settings or Settings.from_env()
-        self.schema = schema
+        self.schema = _grammar_schema(schema) if schema is not None else None
 
     def complete(self, prompt: str) -> str:
         status, data = self._chat(prompt, self.schema if self.schema is not None else "json")

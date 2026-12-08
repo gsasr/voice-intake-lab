@@ -2,6 +2,8 @@
 
 [Demo pública / Public demo](https://gsasr.github.io/voice-intake-lab/) · [Português](#português) · [English](#english) · [Avaliação / Evaluation](docs/avaliacao.md)
 
+[Captura desktop / Desktop screenshot](https://gsasr.github.io/voice-intake-lab/demo/evidence/desktop-reuniao.jpg) · [Captura mobile / Mobile screenshot](https://gsasr.github.io/voice-intake-lab/demo/evidence/mobile-bloqueio.jpg) · [Vídeo / Demo video](https://gsasr.github.io/voice-intake-lab/demo/evidence/voice-intake-demo.webm) · [Todas as evidências / All evidence](demo/evidence/README.md)
+
 [![Testes Python](https://github.com/gsasr/voice-intake-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/gsasr/voice-intake-lab/actions/workflows/tests.yml)
 
 ## Português

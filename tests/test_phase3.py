@@ -51,7 +51,7 @@ def test_cli_requires_network_permission_before_capture():
 
 
 def test_ollama_requests_the_schema_in_loopback(monkeypatch):
-    schema = {"type": "object", "properties": {"acao": {"type": "string"}}}
+    schema = {"type": "object", "properties": {"acao": {"type": "string", "pattern": r"\S"}}}
     requests = []
     response = SimpleNamespace(status=200, read=lambda: b'{"message":{"content":"{}"}}')
     connection = SimpleNamespace(
@@ -64,7 +64,10 @@ def test_ollama_requests_the_schema_in_loopback(monkeypatch):
 
     monkeypatch.setattr("voice_intake.extraction.ollama_client.http.client.HTTPConnection", connect)
     assert OllamaLLMClient(Settings(), schema=schema).complete("Relato fictício") == "{}"
-    assert json.loads(requests[0][2])["format"] == schema
+    assert json.loads(requests[0][2])["format"]["properties"] == {
+        "acao": {"type": "string", "minLength": 1}
+    }
+    assert schema["properties"]["acao"]["pattern"] == r"\S"
 
 
 def test_ollama_falls_back_to_json_if_grammar_is_rejected(monkeypatch):
