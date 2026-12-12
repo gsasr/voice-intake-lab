@@ -8,6 +8,6 @@ O CLI usa Whisper local para transcrição e Ollama restrito a loopback para ext
 
 Registros e transcrições do CLI são texto claro no disco após confirmação. O conteúdo do laboratório deve continuar fictício. Um schema confirma estrutura, tipos e formatos. A fidelidade do conteúdo ao relato depende de revisão humana. Campos marcados pelo modelo são alertas, e o campo de confiança legado não é medida calibrada.
 
-## Posicionamento
+## Independência do projeto
 
-As páginas públicas da ValoraLab mostram iniciativas de escuta organizacional e automação de workflows. A sobreposição é temática. O Voice Intake Lab é um motor pessoal e genérico de passagem de áudio para dados, ilustrado com situações fictícias de RH e operações. O projeto mantém identidade do portfólio pessoal e utiliza contratos e amostras próprios. [Laboratório público da ValoraLab](https://valoralab.com.br/laboratorio)
+O Voice Intake Lab é um projeto pessoal, independente das ofertas da ValoraLab. Usa contratos próprios e amostras fictícias de RH e operações para demonstrar a transformação de áudio em registros estruturados.
