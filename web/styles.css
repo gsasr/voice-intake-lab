@@ -1,7 +1,7 @@
-:root{color-scheme:light;--night:#0c1828;--ink:#142233;--muted:#516173;--line:#cedbe1;--surface:#edf3f5;--paper:#fff;--teal:#166d61;--lime:#c9f473;--radius:17px}
+:root{color-scheme:light;--night:#0c2038;--ink:#10233d;--muted:#516173;--line:#cedbe1;--surface:#edf3f5;--paper:#fff;--teal:#166d61;--lime:#a1ebdc;--radius:17px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--surface);color:var(--ink);font-family:Arial,system-ui,sans-serif;line-height:1.52}h1,h2,h3,h4,p,ul,ol{margin:0}button,textarea{font:inherit}a{color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}:focus-visible{outline:3px solid #2c8f81;outline-offset:3px}
 .wrap{width:min(1160px,calc(100% - 48px));margin-inline:auto}.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:67px}
-.mast,footer{background:var(--night);color:#edf4f5}.mast{border-bottom:1px solid #2d4051}.brand{display:flex;gap:10px;align-items:center;font-weight:750;line-height:1.22;text-decoration:none}.brand small{display:block;color:#b9c9d6;letter-spacing:.11em;font-size:.67rem;margin-top:3px}.mark{display:grid;place-items:center;width:38px;height:38px;flex:0 0 auto;border:1px solid #829d66;border-radius:10px;color:var(--lime)}
+.mast,footer{background:var(--night);color:#edf4f5}.mast{border-bottom:1px solid #2d4051}.brand{display:flex;gap:10px;align-items:center;font-weight:750;line-height:1.22;text-decoration:none}.brand small{display:block;color:#b9c9d6;letter-spacing:.11em;font-size:.67rem;margin-top:3px}.mark{display:grid;place-items:center;width:38px;height:38px;flex:0 0 auto;border:1px solid #319187;border-radius:10px;color:var(--lime)}
 nav{display:flex;gap:20px;font-size:.9rem}nav a,footer a{text-decoration:none}nav a:hover,footer a:hover{text-decoration:underline}
 .hero{background:radial-gradient(ellipse at 88% 4%,#214344 0,transparent 62%),var(--night);color:#fff;padding:70px 0 74px}.hero-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.9fr);gap:52px;align-items:center}.eyebrow{color:var(--lime);font-size:.78rem;font-weight:800;letter-spacing:.14em;margin-bottom:11px}.eyebrow.teal{color:var(--teal)}
 h1{font-size:clamp(3.25rem,6.25vw,5.8rem);line-height:.99;letter-spacing:-.065em}h1 em{font-style:normal;color:var(--lime)}h2{font-size:clamp(2.15rem,4.4vw,3.3rem);letter-spacing:-.047em;line-height:1.08}h3{font-size:1.15rem}h4{font-size:.94rem;margin-top:18px;margin-bottom:5px}
@@ -18,3 +18,15 @@ footer{padding:10px 0;font-size:.9rem}
 @media(max-width:650px){.wrap{width:calc(100% - 30px)}.bar{min-height:61px}.hero,.lab,.workflow{padding:41px 0}.hero-grid,.lab-grid{grid-template-columns:minmax(0,1fr)}.hero-panel{padding:16px}.scenarios,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.scenario{min-height:58px;font-size:.89rem}.panel{padding:13px}nav{gap:9px;font-size:.83rem}.brand{font-size:.88rem}.brand small{font-size:.57rem}.mark{width:30px;height:30px}}
 @media(max-width:350px){.bar{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Gabriel Santa Rosa | Personal portfolio */
+body { font-family:"Segoe UI",system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+button, input, select, textarea { font-family:inherit; }
+body > header { background:#0c2038; color:#f5f8fa; border-bottom:2px solid #319187; }
+body > header a:not(.button) { color:#f5f8fa; text-underline-offset:.2em; }
+body > header a:not(.button):hover { color:#a1ebdc; }
+body > header :focus-visible { outline:3px solid #a1ebdc; outline-offset:3px; }
+body > header .gs-home { display:inline-flex; align-items:center; gap:.7rem; text-decoration:none; font-size:.95rem; font-weight:650; letter-spacing:0; line-height:1.25; }
+body > header .gs-seal { display:inline-grid; place-items:center; flex:none; width:38px; height:38px; padding:0; background:#0c2038; color:#a1ebdc; border:1px solid #319187; border-radius:8px; font-size:14px; font-weight:750; letter-spacing:.03em; }
+h1,h2 { text-wrap:balance; }
+@media(max-width:480px){body > header .gs-home{font-size:.86rem;gap:.5rem}}
