@@ -10,7 +10,7 @@
 
 O Voice Intake Lab é um motor genérico de transformação de áudio em registros estruturados. É um projeto pessoal de Gabriel Santa Rosa, executivo de RH e AI Builder, com exemplos fictícios para explorar a qualidade de um registro antes de enviá-lo a um processo de negócio.
 
-A demonstração oferece cinco casos. Ouça uma amostra, leia a transcrição de referência, verifique os campos extraídos, edite o JSON e confirme a versão revisada antes de baixar. A demo usa áudio sintético e rascunhos de referência. A validação JSON Schema, as edições, a confirmação e a exportação são executadas no navegador. O acesso dispensa cadastro, chave de API e instalação.
+A demonstração oferece cinco casos. Ouça uma amostra, leia a transcrição de referência, confira os campos do rascunho preparado, edite o JSON e confirme a versão revisada antes de baixar. A demo usa áudio sintético e rascunhos de referência. A validação JSON Schema, as edições, a confirmação e a exportação são executadas no navegador. O acesso dispensa cadastro, chave de API e instalação.
 
 | Caso | O que observar |
 | --- | --- |
@@ -19,6 +19,10 @@ A demonstração oferece cinco casos. Ouça uma amostra, leia a transcrição de
 | Informação ambígua | Duas equipes e dois prazos, aguardando resolução |
 | Informação incompleta | Prazo ausente bloqueia a confirmação |
 | Falha de validação | Quantidade em texto precisa virar inteiro |
+
+### O que o teste local mostrou
+
+Na [avaliação com cinco áudios sintéticos](docs/avaliacao.md), os cinco rascunhos passaram na verificação de formato. A extração acertou **2 dos 10 campos previstos** (precisão de 20%) e recuperou **2 dos 19 valores esperados** (recall de 10,5%). A revisão humana é necessária. Esses números descrevem o teste local, separado dos exemplos preparados da página.
 
 ### Execução local
 
@@ -42,6 +46,8 @@ Voice Intake Lab is Gabriel Santa Rosa’s independent educational project for t
 
 The public demo offers five fictional cases, with playable synthetic audio, reference transcripts and prepared JSON drafts. Schema validation, editing, confirmation and export run in the browser. The separate Python CLI runs real transcription with faster-whisper and real local extraction with Ollama. The public demo requires no sign-up, API key or installation.
 
+In the [five-clip local test](docs/avaliacao.md), all drafts passed schema validation. Exact field precision was 2/10 and recall was 2/19. The prepared browser examples do not measure extraction accuracy.
+
 ## Documentação / Documentation
 
 - [Arquitetura / Architecture](docs/arquitetura.md)
@@ -59,7 +65,7 @@ O texto abaixo registra o comportamento anterior. Use as instruções acima para
 
 [![testes](https://github.com/gsasr/voice-intake-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/gsasr/voice-intake-lab/actions/workflows/tests.yml)
 
-Motor de captura estruturada por voz. Você fala, ele devolve dado limpo e validado contra um contrato explícito.
+O fluxo original produzia um rascunho sujeito à validação de formato e à revisão de conteúdo.
 
 O fluxo é: áudio, transcrição (Whisper), extração para JSON validado contra um JSON Schema, confirmação falada, persistência. O motor é agnóstico de domínio: o schema entra como parâmetro, não está escrito no código.
 
@@ -140,9 +146,9 @@ Este projeto trata a extração como um contrato. Toda saída do modelo passa po
 
 Duas fontes de ruído se somam neste fluxo. A transcrição erra nomes próprios, números e datas. A extração inventa estrutura quando o pedido é vago. Sem um contrato, os dois erros passam adiante sem sinal nenhum.
 
-O JSON Schema é o contrato, e ele é injetado literalmente no prompt. Quando a saída não bate, a mensagem de erro do validador (que diz exatamente qual campo e qual regra falharam) volta para o modelo, que corrige de forma dirigida em vez de tentar de novo às cegas. Na prática, a maioria das falhas se resolve na segunda tentativa. O que não se resolve vira exceção, e uma exceção é infinitamente melhor do que um registro silenciosamente errado.
+O JSON Schema é o contrato, e ele é injetado literalmente no prompt. Quando a saída não bate, a mensagem de erro do validador (que diz exatamente qual campo e qual regra falharam) volta para o modelo, que corrige de forma dirigida em vez de tentar de novo às cegas. O teste publicado não mediu a taxa de recuperação por tentativa. Um registro válido ainda pode conter valores incorretos.
 
-O payload também carrega `campos_incertos` e `confianca`. O modelo declara onde chutou, e a confirmação falada lê esses campos em voz alta, que é justamente onde sua atenção precisa estar.
+O payload também carrega `campos_incertos` e `confianca`. Esses campos sinalizam dúvidas declaradas pelo modelo. Podem omitir erros e não representam probabilidades calibradas.
 
 ## Por que existe um backend local
 

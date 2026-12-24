@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Voice Intake Lab, demonstração de captura por voz, validação JSON Schema e revisão humana.">
+  <meta name="description" content="Voice Intake Lab · Revisão de registros preparados a partir de áudios sintéticos, com validação de formato no navegador.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Voice Intake Lab | Applied AI Portfolio</title>
   <link rel="stylesheet" href="./web/styles.css">
@@ -22,10 +22,10 @@
     <div class="wrap hero-grid">
       <div>
         <p class="eyebrow">VOICE INTAKE LAB</p>
-        <h1>Da voz ao <em>registro confiável.</em></h1>
-        <p class="lede">Ouça um relato fictício, revise os dados extraídos e confirme o registro antes de exportar.</p>
+        <h1>Da voz ao <em>rascunho revisado.</em></h1>
+        <p class="lede">Compare o áudio sintético com um rascunho preparado. O navegador confere o formato. Você confere os fatos.</p>
         <a class="primary" href="#lab">Experimentar o fluxo</a>
-        <p class="hero-note">Projeto pessoal e educacional · Sem cadastro ou microfone</p>
+        <p class="hero-note">Sem microfone ou transcrição ao vivo · Whisper e Ollama no teste local</p>
       </div>
       <aside class="hero-panel" aria-label="Resumo do processamento">
         <p class="eyebrow">VALIDAÇÃO NO NAVEGADOR</p>
@@ -40,7 +40,7 @@
   <section id="lab" class="wrap lab">
     <p class="eyebrow teal">LABORATÓRIO INTERATIVO</p>
     <h2>Do relato ao JSON</h2>
-    <p class="intro">Áudios, transcrições e rascunhos são referências preparadas. Edite o rascunho para ver validação, confirmação e exportação funcionando no seu navegador.</p>
+    <p class="intro">No teste local, os cinco rascunhos tinham formato válido, mas a extração recuperou apenas 2 dos 19 valores esperados. Aqui, os exemplos são preparados para você praticar a revisão.</p>
     <div class="scenarios" id="scenarios" aria-label="Cenários" role="group"></div>
     <div class="lab-grid">
       <section class="panel">
